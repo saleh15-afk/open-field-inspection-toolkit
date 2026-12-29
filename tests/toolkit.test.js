@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {point,distance,routeDistance,optimizeRoute,parseDelimited,importVisits,exportVisits,visitMessage} from '../src/toolkit.js';
+test('validates coordinates including zero and rejects missing values',()=>{assert.deepEqual(point('0,0'),[0,0]);for(const x of ['1,','91,0','0,181','x,0'])assert.throws(()=>point(x));});
+test('haversine distance is symmetric and accurate for one latitude degree',()=>{assert.ok(Math.abs(distance([0,0],[1,0])-111.195)<.01);assert.equal(distance([1,2],[1,2]),0);assert.equal(distance([1,2],[3,4]),distance([3,4],[1,2]));});
+test('route optimization preserves visits and fixed endpoints',()=>{const s=[{id:'c',lat:0,lon:3},{id:'a',lat:0,lon:1},{id:'b',lat:0,lon:2}];const r=optimizeRoute([0,0],s,[0,4]);assert.deepEqual(r.stops.map(v=>v.id),['a','b','c']);assert.ok(r.km<=routeDistance([0,0],s,[0,4]));assert.equal(s[0].id,'c');});
+test('returns direct endpoint distance for empty route',()=>assert.equal(optimizeRoute([0,0],[],[1,0]).km,distance([0,0],[1,0])));
+test('CSV and TSV parse quotes, commas, multiline notes and CRLF',()=>{assert.deepEqual(parseDelimited('a,b\r\n"x,y","z\nq"'),[['a','b'],['x,y','z\nq']]);assert.deepEqual(parseDelimited('a\tb\n1\t2'),[['a','b'],['1','2']]);assert.throws(()=>parseDelimited('a\n"x'));});
+test('round-trip import/export, duplicate validation and formula mitigation',()=>{const v=importVisits('id,stage,lat,lon,notes\n001,Roof,1,2,"a,b"');assert.deepEqual(importVisits(exportVisits(v)),v);assert.throws(()=>importVisits('id,stage,lat,lon\nx,a,1,2\nx,b,1,2'));assert.match(exportVisits([{...v[0],notes:'=1+1'}]),/"'=1\+1"/);});
+test('messages include project and location in both languages',()=>{for(const l of ['ar','en']){const m=visitMessage({id:'DEMO',stage:'Roof',lat:1,lon:2},l);assert.match(m,/DEMO/);assert.match(m,/q=1,2/);}});

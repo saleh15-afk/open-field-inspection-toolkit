@@ -1,0 +1,2 @@
+# Contributing
+Use synthetic data only. Never include client details, real project identifiers, private repository code, credentials, or employer materials. Open an issue describing the problem, expected behavior, and a minimal reproducible example. Keep changes focused; add tests for core logic, run npm test, and check both Arabic and English layouts. No fabricated usage metrics or contributions. Contributions are licensed under MIT.

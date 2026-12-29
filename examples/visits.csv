@@ -1,0 +1,5 @@
+id,stage,lat,lon,status,notes
+DEMO-01,Foundations,26.398,50.103,Pending,Synthetic sample
+DEMO-02,Columns,26.420,50.075,Pending,Synthetic sample
+DEMO-03,Roof,26.433,50.128,Pending,Synthetic sample
+DEMO-04,Waterproofing,26.387,50.113,Pending,Synthetic sample
